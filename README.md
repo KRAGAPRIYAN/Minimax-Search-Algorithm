@@ -1,116 +1,271 @@
-<h1>ExpNo 5 : Implement Minimax Search Algorithm for a Simple TIC-TAC-TOE game</h1> 
-<h3>Name:           </h3>
-<h3>Register Number/Staff Id:          </h3>
-<H3>Aim:</H3>
-<p>
-    Implement Minimax Search Algorithm for a Simple TIC-TAC-TOE game
-</p>
+# EXPERIMENT 6: IMPLEMENT MINIMAX SEARCH ALGORITHM FOR A SIMPLE TIC-TAC-TOE GAME
 
-<H3>Theory and Procedure:</H3>
-To begin, let's start by defining what it means to play a perfect game of tic tac toe:
+**Name:** K RAGAPRIYAN
+**Register Number:** 212225040323
 
-If I play perfectly, every time I play I will either win the game, or I will draw the game. Furthermore if I play against another perfect player, I will always draw the game.
+## AIM
 
-How might we describe these situations quantitatively? Let's assign a score to the "end game conditions:"
+To implement the Minimax Search Algorithm for a simple Tic-Tac-Toe game using Python 3.
 
-I win, hurray! I get 10 points!
-I lose, shit. I lose 10 points (because the other player gets 10 points)
-I draw, whatever. I get zero points, nobody gets any points.
-So now we have a situation where we can determine a possible score for any game end state.
+## THEORY AND PROCEDURE
 
-Looking at a Brief Example
-To apply this, let's take an example from near the end of a game, where it is my turn. I am X. My goal here, obviously, is to maximize my end game score.
+To begin, let us define what it means to play a perfect game of Tic-Tac-Toe.
 
-![image](https://github.com/natsaravanan/19AI405FUNDAMENTALSOFARTIFICIALINTELLIGENCE/assets/87870499/498656fc-79ce-4234-a623-06568bad8dda)
+If I play perfectly, every time I play, I will either win the game or draw the game. Furthermore, if I play against another perfect player, I will always draw the game.
 
+How can we describe these situations quantitatively? We can assign scores to the end-game conditions:
 
-If the top of this image represents the state of the game I see when it is my turn, then I have some choices to make, there are three places I can play, one of which clearly results in me wining and earning the 10 points. If I don't make that move, O could very easily win. And I don't want O to win, so my goal here, as the first player, should be to pick the maximum scoring move.
+- If I win, I get **+10 points**.
+- If I lose, I get **-10 points**.
+- If the game ends in a draw, I get **0 points**.
 
-But What About O?
-What do we know about O? Well we should assume that O is also playing to win this game, but relative to us, the first player, O wants obviously wants to chose the move that results in the worst score for us, it wants to pick a move that would minimize our ultimate score. Let's look at things from O's perspective, starting with the two other game states from above in which we don't immediately win:
+Thus, we can determine a possible score for any end-game state.
 
-![image](https://github.com/natsaravanan/19AI405FUNDAMENTALSOFARTIFICIALINTELLIGENCE/assets/87870499/029b1a70-e92e-46c0-9a32-d6aea98ecd9d)
+## LOOKING AT A BRIEF EXAMPLE
 
-The choice is clear, O would pick any of the moves that result in a score of -10.
+To understand this concept, let us consider an example from near the end of a game, where it is my turn to play as X.
 
-Describing Minimax
-The key to the Minimax algorithm is a back and forth between the two players, where the player whose "turn it is" desires to pick the move with the maximum score. In turn, the scores for each of the available moves are determined by the opposing player deciding which of its available moves has the minimum score. And the scores for the opposing players moves are again determined by the turn-taking player trying to maximize its score and so on all the way down the move tree to an end state.
+My goal is to maximize my final game score.
 
-A description for the algorithm, assuming X is the "turn taking player," would look something like:
+![Original Minimax Example 1](https://github.com/natsaravanan/19AI405FUNDAMENTALSOFARTIFICIALINTELLIGENCE/assets/87870499/498656fc-79ce-4234-a623-06568bad8dda)
 
-If the game is over, return the score from X's perspective.
-Otherwise get a list of new game states for every possible move
-Create a scores list
-For each of these states add the minimax result of that state to the scores list
-If it's X's turn, return the maximum score from the scores list
-If it's O's turn, return the minimum score from the scores list
-You'll notice that this algorithm is recursive, it flips back and forth between the players until a final score is found.
+If the top of this image represents the current game state, there are three possible moves. One of these moves clearly results in a win for X, earning +10 points.
 
-Let's walk through the algorithm's execution with the full move tree, and show why, algorithmically, the instant winning move will be picked:
+If I do not make that move, O could easily win. Therefore, my goal as the first player is to select the move that produces the maximum score.
 
-![image](https://github.com/natsaravanan/19AI405FUNDAMENTALSOFARTIFICIALINTELLIGENCE/assets/87870499/12b82542-54fb-47e7-8f76-b75fddc40f92)
-<ul>
-<li>It's X's turn in state 1. X generates the states 2, 3, and 4 and calls minimax on those states.</li>
-<li>State 2 pushes the score of +10 to state 1's score list, because the game is in an end state.</li>
-<li>State 3 and 4 are not in end states, so 3 generates states 5 and 6 and calls minimax on them, while state 4 generates states 7 and 8 and calls minimax on them.</li>
-<li>State 5 pushes a score of -10 onto state 3's score list, while the same happens for state 7 which pushes a score of -10 onto state 4's score list.</li>
-<li>State 6 and 8 generate the only available moves, which are end states, and so both of them add the score of +10 to the move lists of states 3 and 4.</li>
-<li>Because it is O's turn in both state 3 and 4, O will seek to find the minimum score, and given the choice between -10 and +10, both states 3 and 4 will yield -10.</li>
-<li>>Finally the score list for states 2, 3, and 4 are populated with +10, -10 and -10 respectively, and state 1 seeking to maximize the score will chose the winning move with score +10, state 2.</li
-</ul>
-##A Coded Version of Minimax Hopefully by now you have a rough sense of how th e minimax algorithm determines the best move to play. Let's examine my implementation of the algorithm to solidify the understanding:
+## BUT WHAT ABOUT O?
 
-Here is the function for scoring the game:
+We should assume that O is also playing to win the game. However, from X's perspective, O wants to choose the move that produces the lowest possible score for X.
 
-# @player is the turn taking player
-def score(game)
-    if game.win?(@player)
+In other words, O wants to minimize X's ultimate score.
+
+Let us consider the two other game states in which X does not immediately win.
+
+![Original Minimax Example 2](https://github.com/natsaravanan/19AI405FUNDAMENTALSOFARTIFICIALINTELLIGENCE/assets/87870499/029b1a70-e92e-46c0-9a32-d6aea98ecd9d)
+
+The choice is clear. O would select a move that results in a score of -10 for X.
+
+## DESCRIBING MINIMAX
+
+The key to the Minimax Algorithm is the back-and-forth decision-making process between two players.
+
+- The maximizing player tries to select the move with the highest score.
+- The minimizing player tries to select the move with the lowest score.
+
+The scores of the available moves are determined by considering the opponent's possible responses. This process continues recursively until the game reaches an end state.
+
+The Minimax Algorithm can be described as follows:
+
+1. If the game is over, return the score from X's perspective.
+2. Otherwise, generate all possible game states for every available move.
+3. Create a list to store the scores.
+4. For each possible state, calculate the Minimax result and add it to the score list.
+5. If it is X's turn, return the maximum score from the list.
+6. If it is O's turn, return the minimum score from the list.
+
+This algorithm is recursive because it switches between the two players until a final score is obtained.
+
+## MINIMAX ALGORITHM EXECUTION
+
+The following image illustrates the execution of the Minimax Algorithm using a complete move tree.
+
+![Original Minimax Move Tree](https://github.com/natsaravanan/19AI405FUNDAMENTALSOFARTIFICIALINTELLIGENCE/assets/87870499/12b82542-54fb-47e7-8f76-b75fddc40f92)
+
+1. It is X's turn in State 1. X generates States 2, 3 and 4 and calls Minimax on those states.
+2. State 2 adds a score of +10 to State 1's score list because the game has reached an end state.
+3. States 3 and 4 are not end states. Therefore, State 3 generates States 5 and 6, while State 4 generates States 7 and 8.
+4. State 5 adds a score of -10 to State 3's score list. Similarly, State 7 adds a score of -10 to State 4's score list.
+5. States 6 and 8 generate their available moves, which are end states. Both add a score of +10 to their respective score lists.
+6. Since it is O's turn in States 3 and 4, O selects the minimum score. Therefore, both states return -10.
+7. Finally, the score list for States 2, 3 and 4 contains +10, -10 and -10, respectively. Since X wants to maximize the score, it selects State 2, which results in an immediate win.
+
+## PROGRAM
+
+```python
+# Minimax Search Algorithm for Tic-Tac-Toe
+
+def print_board(board):
+    for i in range(0, 9, 3):
+        print(" | ".join(board[i:i+3]))
+        if i < 6:
+            print("---------")
+
+def check_winner(board):
+    win_positions = [
+        (0, 1, 2), (3, 4, 5), (6, 7, 8),
+        (0, 3, 6), (1, 4, 7), (2, 5, 8),
+        (0, 4, 8), (2, 4, 6)
+    ]
+
+    for a, b, c in win_positions:
+        if board[a] == board[b] == board[c] and board[a] != " ":
+            return board[a]
+
+    return None
+
+def minimax(board, is_maximizing):
+    winner = check_winner(board)
+
+    if winner == "X":
         return 10
-    elsif game.win?(@opponent)
+    elif winner == "O":
         return -10
-    else
+    elif " " not in board:
         return 0
-    end
-end
-Simple enough, return +10 if the current player wins the game, -10 if the other player wins and 0 for a draw. You will note that who the player is doesn't matter. X or O is irrelevant, only who's turn it happens to be.
 
-And now the actual minimax algorithm; note that in this implementation a choice or move is simply a row / column address on the board, for example [0,2] is the top right square on a 3x3 board.
+    if is_maximizing:
+        best_score = -float("inf")
 
-def minimax(game)
-    return score(game) if game.over?
-    scores = [] # an array of scores
-    moves = []  # an array of moves
+        for i in range(9):
+            if board[i] == " ":
+                board[i] = "X"
+                score = minimax(board, False)
+                board[i] = " "
+                best_score = max(score, best_score)
 
-    # Populate the scores array, recursing as needed
-    game.get_available_moves.each do |move|
-        possible_game = game.get_new_state(move)
-        scores.push minimax(possible_game)
-        moves.push move
-    end
+        return best_score
 
-    # Do the min or the max calculation
-    if game.active_turn == @player
-        # This is the max calculation
-        max_score_index = scores.each_with_index.max[1]
-        @choice = moves[max_score_index]
-        return scores[max_score_index]
-    else
-        # This is the min calculation
-        min_score_index = scores.each_with_index.min[1]
-        @choice = moves[min_score_index]
-        return scores[min_score_index]
-    end
-end
+    else:
+        best_score = float("inf")
 
-<hr>
-<h2>Sample Input and Output</h2>
+        for i in range(9):
+            if board[i] == " ":
+                board[i] = "O"
+                score = minimax(board, True)
+                board[i] = " "
+                best_score = min(score, best_score)
 
-![image](https://github.com/natsaravanan/19AI405FUNDAMENTALSOFARTIFICIALINTELLIGENCE/assets/87870499/6b668685-8bcc-43c5-b5c2-ddd43f3da84a)
-![image](https://github.com/natsaravanan/19AI405FUNDAMENTALSOFARTIFICIALINTELLIGENCE/assets/87870499/8ca1b08a-8312-4ef5-89df-e69b7b2c3fa2)
-![image](https://github.com/natsaravanan/19AI405FUNDAMENTALSOFARTIFICIALINTELLIGENCE/assets/87870499/dc06427a-d4ce-43a1-95bd-9acfaefac323)
-![image](https://github.com/natsaravanan/19AI405FUNDAMENTALSOFARTIFICIALINTELLIGENCE/assets/87870499/a8a27e2a-6fd4-46a2-afb5-6d27b8556702)
-![image](https://github.com/natsaravanan/19AI405FUNDAMENTALSOFARTIFICIALINTELLIGENCE/assets/87870499/a2acb6a1-ed8e-42e5-8968-fe805e4b0255)
+        return best_score
 
-<hr>
-<h2>Result:</h2>
-<p>Thus,Implementation of  Minimax Search Algorithm for a Simple TIC-TAC-TOE game wasa done successfully.</p>
+def find_best_move(board):
+    best_score = -float("inf")
+    best_move = -1
+
+    for i in range(9):
+        if board[i] == " ":
+            board[i] = "X"
+            score = minimax(board, False)
+            board[i] = " "
+
+            if score > best_score:
+                best_score = score
+                best_move = i
+
+    return best_move
+
+# Main program
+board = [" "] * 9
+
+print("TIC-TAC-TOE GAME")
+print("Positions are numbered from 1 to 9.")
+
+print_board([str(i) for i in range(1, 10)])
+
+while True:
+    try:
+        move = int(input("Enter your move (O) (1-9): ")) - 1
+
+        if move < 0 or move > 8 or board[move] != " ":
+            print("Invalid move! Try again.")
+            continue
+
+        board[move] = "O"
+
+        print("\nCurrent Board:")
+        print_board(board)
+
+        if check_winner(board) == "O":
+            print("You win!")
+            break
+
+        if " " not in board:
+            print("Game Draw!")
+            break
+
+        computer_move = find_best_move(board)
+        board[computer_move] = "X"
+
+        print("\nComputer's Move (X):")
+        print_board(board)
+
+        if check_winner(board) == "X":
+            print("Computer wins!")
+            break
+
+        if " " not in board:
+            print("Game Draw!")
+            break
+
+    except ValueError:
+        print("Please enter a valid number.")
+```
+
+## SAMPLE INPUT AND OUTPUT
+
+### ORIGINAL SAMPLE OUTPUT
+
+**Original Sample Images:**
+
+![Original Sample Output 1](https://github.com/natsaravanan/19AI405FUNDAMENTALSOFARTIFICIALINTELLIGENCE/assets/87870499/6b668685-8bcc-43c5-b5c2-ddd43f3da84a)
+
+![Original Sample Output 2](https://github.com/natsaravanan/19AI405FUNDAMENTALSOFARTIFICIALINTELLIGENCE/assets/87870499/8ca1b08a-8312-4ef5-89df-e69b7b2c3fa2)
+
+![Original Sample Output 3](https://github.com/natsaravanan/19AI405FUNDAMENTALSOFARTIFICIALINTELLIGENCE/assets/87870499/dc06427a-d4ce-43a1-95bd-9acfaefac323)
+
+![Original Sample Output 4](https://github.com/natsaravanan/19AI405FUNDAMENTALSOFARTIFICIALINTELLIGENCE/assets/87870499/a8a27e2a-6fd4-46a2-afb5-6d27b8556702)
+
+![Original Sample Output 5](https://github.com/natsaravanan/19AI405FUNDAMENTALSOFARTIFICIALINTELLIGENCE/assets/87870499/a2acb6a1-ed8e-42e5-8968-fe805e4b0255)
+
+---
+
+## YOUR INPUT
+
+The program accepts your moves as input during the game.
+
+```text
+Enter your move (O) (1-9): 1
+Enter your move (O) (1-9): 5
+Enter your move (O) (1-9): 9
+```
+
+## YOUR OUTPUT
+
+The computer automatically selects its moves using the Minimax Algorithm.
+
+```text
+TIC-TAC-TOE GAME
+Positions are numbered from 1 to 9.
+
+1 | 2 | 3
+---------
+4 | 5 | 6
+---------
+7 | 8 | 9
+
+Enter your move (O) (1-9): 1
+
+Current Board:
+O |   |  
+---------
+  |   |  
+---------
+  |   |  
+
+Computer's Move (X):
+O |   |  
+---------
+  | X |  
+---------
+  |   |  
+
+Enter your move (O) (1-9): 5
+Invalid move! Try again.
+```
+
+**Note:** The above is an illustrative interaction. The actual computer moves depend on the moves entered by the user. The computer plays as X, and the user plays as O.
+
+---
+
+## RESULT
+
+Thus, the Minimax Search Algorithm for a simple Tic-Tac-Toe game was successfully implemented using Python 3. The computer selects its moves using the Minimax strategy to play optimally.
